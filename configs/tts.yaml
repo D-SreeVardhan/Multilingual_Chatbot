@@ -1,0 +1,14 @@
+# Indic Parler-TTS for correct Hindi/Tamil/Telugu/Kannada pronunciation (~3.75 GB one-time download).
+# English uses Coqui for fast, correct English voice. Requires: pip install TTS, brew install espeak-ng.
+model_name: "ai4bharat/indic-parler-tts-pretrained"
+model_by_lang:
+  hin_Deva: "ai4bharat/indic-parler-tts-pretrained"
+  kan_Knda: "ai4bharat/indic-parler-tts-pretrained"
+  tel_Telu: "ai4bharat/indic-parler-tts-pretrained"
+  tam_Taml: "ai4bharat/indic-parler-tts-pretrained"
+  eng_Latn: "tts_models/en/ljspeech/vits"
+output_dir: "artifacts/checkpoints/tts"
+dataset:
+  train_manifest: "data/splits/tts_train.jsonl"
+  val_manifest: "data/splits/tts_val.jsonl"
+

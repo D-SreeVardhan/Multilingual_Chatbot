@@ -1,0 +1,13 @@
+﻿model_name: "openai/whisper-tiny"
+runtime_model: "tiny"
+language: null
+task: "transcribe"
+sampling_rate: 16000
+max_label_length: 192
+learning_rate: 1.0e-5
+batch_size: 2
+num_train_epochs: 1
+output_dir: "artifacts/checkpoints/asr"
+dataset:
+  train_manifest: "data/splits/asr_train.jsonl"
+  val_manifest: "data/splits/asr_val.jsonl"

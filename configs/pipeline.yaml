@@ -1,0 +1,9 @@
+asr_config: "configs/asr.yaml"
+langid_config: "configs/langid.yaml"
+mt_config: "configs/mt.yaml"
+llm_config: "configs/llm.yaml"
+tts_config: "configs/tts.yaml"
+intermediate_language: "eng_Latn"
+output_language: "hin_Deva"
+return_debug: true
+

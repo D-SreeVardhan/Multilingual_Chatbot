@@ -1,0 +1,4 @@
+provider: "fasttext"
+model_path: "models/langid/lid.176.bin"
+fallback: "whisper_lang_token"
+

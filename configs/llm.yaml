@@ -1,0 +1,11 @@
+# Open-domain LLM for answering questions (no corpus; free/local only).
+# Primary: Ollama (install from https://ollama.com, then run e.g. ollama run llama3.2)
+ollama_url: "http://127.0.0.1:11434"
+ollama_model: "llama3.2"  # or mistral, phi3, etc.
+ollama_timeout_seconds: 120
+ollama_num_predict: 512   # max tokens for longer, detailed answers
+
+# Fallback when Ollama is not running: Hugging Face model (runs locally, no API cost).
+hf_fallback_model: "Qwen/Qwen2-0.5B-Instruct"
+hf_max_new_tokens: 512   # allow detailed answers
+hf_temperature: 0.3

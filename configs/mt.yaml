@@ -1,0 +1,13 @@
+model_name: "facebook/nllb-200-distilled-600M"
+src_lang_default: "hin_Deva"
+tgt_lang: "eng_Latn"
+learning_rate: 2.0e-5
+batch_size: 1
+gradient_accumulation_steps: 2
+num_train_epochs: 1
+max_source_length: 128
+max_target_length: 128
+output_dir: "artifacts/checkpoints/mt"
+dataset:
+  train_manifest: "data/splits/mt_train.jsonl"
+  val_manifest: "data/splits/mt_val.jsonl"

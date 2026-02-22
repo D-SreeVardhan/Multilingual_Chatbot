@@ -1,0 +1,51 @@
+# Virtual env and IDE
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Data and artifacts (large or machine-specific)
+data/raw/
+data/datasets/
+data/splits/*.jsonl
+data/processed/
+artifacts/checkpoints/
+artifacts/outputs/
+artifacts/inputs/
+*.wav
+*.mp3
+
+# Models (download via scripts)
+models/langid/*.bin
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Tests and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Hugging Face cache (optional: keep to avoid re-download)
+# .cache/

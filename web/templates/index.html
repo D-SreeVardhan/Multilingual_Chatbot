@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Doubt Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #1a1a1f;
+      --border: #2a2a32;
+      --text: #e8e8ec;
+      --text-muted: #8888a0;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --success: #22c55e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button {
+      margin-right: 0.75rem;
+      padding: 0.35rem 0.65rem;
+      background: var(--border);
+      border: none;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .input-mode {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .radio-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text);
+    }
+    .radio-wrap input { width: auto; margin: 0; cursor: pointer; }
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+    }
+    textarea::placeholder { color: var(--text-muted); }
+    select {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 0.9rem 1.25rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result { display: none; margin-top: 1.5rem; }
+    .result.visible { display: block; }
+    .result h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.35rem;
+    }
+    .result p {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .result p:last-of-type { border-bottom: none; }
+    .audio-wrap {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    audio { width: 100%; height: 40px; }
+    .err {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: rgba(248,113,113,0.08);
+      border-radius: 8px;
+    }
+    .tts-error {
+      color: #f59e0b;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Voice Doubt Solver</h1>
+    <p class="sub">Ask in your language, get an answer in Hindi, Tamil, Telugu, Kannada, or English. Use a voice file or paste text. The first run may take a minute while models load.</p>
+
+    <div class="card">
+      <form id="form">
+        <label>Input type</label>
+        <div class="input-mode">
+          <label class="radio-wrap">
+            <input type="radio" name="input_mode" value="file" id="modeFile" checked>
+            <span>Upload voice (WAV, max 25 MB)</span>
+          </label>
+          <label class="radio-wrap">
+            <input type="radio" name="input_mode" value="text" id="modeText">
+            <span>Paste or type text</span>
+          </label>
+        </div>
+        <div id="fileInputWrap">
+          <label for="audio">Voice file</label>
+          <input type="file" id="audio" name="audio" accept=".wav">
+        </div>
+        <div id="textInputWrap" style="display: none;">
+          <label for="input_text">Your question (any supported language)</label>
+          <textarea id="input_text" name="input_text" rows="4" placeholder="Type or paste your question here…"></textarea>
+        </div>
+        <label for="lang" style="margin-top: 1rem;">Reply language</label>
+        <select id="lang" name="target_lang">
+          {% for name, code in languages %}
+          <option value="{{ code }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn" id="submitBtn">Get answer</button>
+      </form>
+    </div>
+
+    <div class="result card" id="result">
+      <h2>Transcript</h2>
+      <p id="asr"></p>
+      <h2>Question (English)</h2>
+      <p id="question"></p>
+      <h2>Answer (English)</h2>
+      <p id="answerEnglish"></p>
+      <h2 id="answerTranslatedLabel">Answer (translated)</h2>
+      <p id="answerTranslated"></p>
+      <div class="audio-wrap" id="audioWrap" style="display: none;">
+        <label>Listen to reply (audio of translated answer)</label>
+        <audio id="replyAudio" controls></audio>
+        <p id="ttsUnavailableMsg" class="tts-error" style="display: none;"></p>
+      </div>
+    </div>
+    <div class="err" id="err" style="display: none;"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const result = document.getElementById('result');
+    const err = document.getElementById('err');
+    const submitBtn = document.getElementById('submitBtn');
+    const fileInputWrap = document.getElementById('fileInputWrap');
+    const textInputWrap = document.getElementById('textInputWrap');
+    const modeFile = document.getElementById('modeFile');
+    const modeText = document.getElementById('modeText');
+    const audioInput = document.getElementById('audio');
+    const inputTextArea = document.getElementById('input_text');
+
+    function toggleInputMode() {
+      const useFile = modeFile.checked;
+      fileInputWrap.style.display = useFile ? 'block' : 'none';
+      textInputWrap.style.display = useFile ? 'none' : 'block';
+      if (useFile) inputTextArea.removeAttribute('required');
+      else audioInput.removeAttribute('required');
+    }
+    modeFile.addEventListener('change', toggleInputMode);
+    modeText.addEventListener('change', toggleInputMode);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.style.display = 'none';
+      result.classList.remove('visible');
+      const useFile = modeFile.checked;
+      const textVal = (inputTextArea.value || '').trim();
+      if (useFile && !audioInput.files.length) {
+        err.textContent = 'Please choose a WAV file or switch to text input.';
+        err.style.display = 'block';
+        return;
+      }
+      if (!useFile && !textVal) {
+        err.textContent = 'Please enter or paste your question.';
+        err.style.display = 'block';
+        return;
+      }
+      const fd = new FormData(form);
+      fd.set('target_lang', form.querySelector('#lang').value);
+      if (!useFile) {
+        fd.delete('audio');
+        fd.set('input_text', textVal);
+      }
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Processing…';
+
+      try {
+        const r = await fetch('/api/run', { method: 'POST', body: fd });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          err.textContent = data.error || 'Request failed';
+          err.style.display = 'block';
+          return;
+        }
+        document.getElementById('asr').textContent = data.asr_text || '—';
+        document.getElementById('question').textContent = data.question_english || '—';
+        document.getElementById('answerEnglish').textContent = data.answer_english || '—';
+        const langName = form.querySelector('#lang option:checked').textContent;
+        document.getElementById('answerTranslatedLabel').textContent = 'Answer (' + langName + ')';
+        document.getElementById('answerTranslated').textContent = data.answer_target_language || '—';
+        const wrap = document.getElementById('audioWrap');
+        const audio = document.getElementById('replyAudio');
+        const ttsMsg = document.getElementById('ttsUnavailableMsg');
+        if (data.audio_url) {
+          audio.src = data.audio_url;
+          audio.style.display = '';
+          ttsMsg.style.display = 'none';
+          wrap.style.display = 'block';
+        } else if (data.tts_unavailable) {
+          audio.src = '';
+          audio.style.display = 'none';
+          ttsMsg.textContent = 'Audio unavailable: ' + (data.tts_error || 'TTS could not generate speech.');
+          ttsMsg.style.display = 'block';
+          wrap.style.display = 'block';
+        } else {
+          wrap.style.display = 'none';
+        }
+        result.classList.add('visible');
+      } catch (e) {
+        err.textContent = e.message || 'Network error';
+        err.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Get answer';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+﻿retriever:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  train_pairs: "data/splits/qa_retriever_train.jsonl"
+  corpus_path: "data/processed/qa_corpus.jsonl"
+  output_dir: "artifacts/checkpoints/qa/retriever"
+  faiss_index_path: "artifacts/checkpoints/qa/retriever/faiss.index"
+  batch_size: 8
+  num_train_epochs: 1
+
+reader:
+  model_name: "deepset/roberta-base-squad2"
+  train_manifest: "data/splits/qa_reader_train.jsonl"
+  val_manifest: "data/splits/qa_reader_val.jsonl"
+  learning_rate: 2.0e-5
+  batch_size: 4
+  num_train_epochs: 1
+  output_dir: "artifacts/checkpoints/qa/reader"
