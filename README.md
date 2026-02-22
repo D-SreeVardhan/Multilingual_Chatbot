@@ -112,7 +112,19 @@ python3 scripts/download_indic_parler_tts.py
 
 Then run the app; the first Indic request may take a few minutes to load the model, then synthesis runs. No timeout is applied—the pipeline waits until TTS finishes.
 
+## Pushing to GitHub
+
+After creating a new repository on GitHub (do not initialize with README), run:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git branch -M main
+git push -u origin main
+```
+
+Replace `YOUR_USERNAME` and `YOUR_REPO` with your GitHub username and repository name.
+
 ## License and references
 
-- Models: Whisper (OpenAI), NLLB (Meta), sentence-transformers, RoBERTa SQuAD, MMS-TTS, fastText — see their respective licenses.
+- Models: Whisper (OpenAI), NLLB (Meta), sentence-transformers, RoBERTa SQuAD, Indic Parler-TTS (AI4Bharat), Coqui TTS, fastText — see their respective licenses.
 - Data: Common Voice, OPUS-100, SQuAD, TyDi QA — see their respective terms.
