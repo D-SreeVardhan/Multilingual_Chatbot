@@ -10,6 +10,15 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# Full language names for WhisperProcessor.get_decoder_prompt_ids (some versions expect these)
+_ISO_TO_WHISPER_LANG = {
+    "hi": "hindi",
+    "en": "english",
+    "ta": "tamil",
+    "te": "telugu",
+    "kn": "kannada",
+}
+
 # Whisper generate() in transformers 4.46 still uses legacy past_key_values tuple
 warnings.filterwarnings(
     "ignore",
@@ -126,6 +135,8 @@ class ASRTranscriber:
             text = proc.batch_decode(gen, skip_special_tokens=True)[0].strip()
             return ASRResult(text=text, language=language)
         if self.backend == "faster_whisper":
+            if language:
+                logger.info("ASR (faster_whisper): forcing language=%s", language)
             if audio_array is not None:
                 segments, info = self.model.transcribe(audio_array, language=language)
             else:

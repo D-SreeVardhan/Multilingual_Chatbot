@@ -167,6 +167,14 @@
       background: rgba(248,113,113,0.08);
       border-radius: 8px;
     }
+    .tts-placeholder {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0.5rem 0 0;
+      min-height: 2rem;
+      display: flex;
+      align-items: center;
+    }
     .tts-error {
       color: #f59e0b;
       font-size: 0.9rem;
@@ -392,7 +400,7 @@
 <body>
   <div class="wrap">
     <h1>Voice Doubt Solver</h1>
-    <p class="sub">Ask in your language, get an answer in Hindi, Tamil, Telugu, Kannada, or English. Record your voice, upload a file, or paste text. The first run may take a minute while models load.</p>
+    <p class="sub">Ask in your language. Record your voice, upload a file, or paste text. Choose the reply language (Hindi, Tamil, Telugu, Kannada, or English). The first run may take a minute while models load.</p>
 
     <div class="card">
       <form id="form">
@@ -474,7 +482,8 @@
       <p id="answerTranslated"></p>
       <div class="audio-wrap" id="audioWrap" style="display: none;">
         <label>Listen to reply (audio of translated answer)</label>
-        <audio id="replyAudio" controls></audio>
+        <p id="ttsPlaceholder" class="tts-placeholder">Generating audio…</p>
+        <audio id="replyAudio" controls style="display: none;"></audio>
         <p id="ttsUnavailableMsg" class="tts-error" style="display: none;"></p>
       </div>
     </div>
@@ -528,6 +537,27 @@
       }
     }
 
+    function clearResult() {
+      result.classList.remove('visible');
+      document.getElementById('asr').textContent = '';
+      document.getElementById('question').textContent = '';
+      document.getElementById('answerEnglish').textContent = '';
+      document.getElementById('answerTranslated').textContent = '';
+      document.getElementById('answerEnglish').classList.remove('stream-cursor');
+      document.getElementById('answerTranslated').classList.remove('stream-cursor');
+      const hint = document.getElementById('asrDemoHint');
+      if (hint) hint.style.display = 'none';
+      const wrap = document.getElementById('audioWrap');
+      const audio = document.getElementById('replyAudio');
+      const ttsMsg = document.getElementById('ttsUnavailableMsg');
+      const ttsPlaceholder = document.getElementById('ttsPlaceholder');
+      if (wrap) wrap.style.display = 'none';
+      if (audio) { audio.src = ''; audio.style.display = 'none'; }
+      if (ttsMsg) ttsMsg.style.display = 'none';
+      if (ttsPlaceholder) ttsPlaceholder.style.display = 'block';
+      err.style.display = 'none';
+    }
+
     function toggleInputMode() {
       const useFile = modeFile.checked;
       const useRecord = modeRecord.checked;
@@ -536,6 +566,7 @@
       recordWrap.style.display = useRecord ? 'block' : 'none';
       textInputWrap.style.display = useText ? 'block' : 'none';
       if (useRecord) updateRecordUI();
+      clearResult();
     }
     modeFile.addEventListener('change', toggleInputMode);
     modeRecord.addEventListener('change', toggleInputMode);
@@ -554,6 +585,8 @@
 
     const recordTimerEl = document.getElementById('recordTimer');
     const stopRecordBtn = document.getElementById('stopRecordBtn');
+
+    audioInput.addEventListener('change', clearResult);
 
     function setPlayButtonState(playing) {
       const playIcon = recordPlayBtn.querySelector('.play-icon');
@@ -597,6 +630,7 @@
       recordedDurationSec = 0;
       updateRecordUI();
       recordLabel.textContent = 'Tap to record';
+      clearResult();
     });
 
     recordBtn.addEventListener('click', async () => {
@@ -746,8 +780,11 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      err.style.display = 'none';
-      result.classList.remove('visible');
+      clearResult();
+      document.getElementById('asr').textContent = '…';
+      document.getElementById('question').textContent = '…';
+      document.getElementById('answerEnglish').textContent = '…';
+      document.getElementById('answerTranslated').textContent = '…';
       const useFile = modeFile.checked;
       const useRecord = modeRecord.checked;
       const useText = modeText.checked;
@@ -800,6 +837,9 @@
       };
       stopBtn.onclick = stopRequested;
 
+      const codeToName = {};
+      document.querySelectorAll('#lang option').forEach(o => { if (o.value !== 'auto') codeToName[o.value] = o.textContent; });
+
       try {
         const r = await fetch('/api/run_stream', { method: 'POST', body: fd, signal: abortController.signal });
         if (!r.ok) {
@@ -811,7 +851,8 @@
         const reader = r.body.getReader();
         const dec = new TextDecoder();
         let buf = '';
-        const langName = form.querySelector('#lang option:checked').textContent;
+        const replyLangSelected = form.querySelector('#lang').value;
+        let resolvedReplyLangName = replyLangSelected === 'auto' ? null : codeToName[replyLangSelected] || form.querySelector('#lang option:checked').textContent;
         const wrap = document.getElementById('audioWrap');
         const audio = document.getElementById('replyAudio');
         const ttsMsg = document.getElementById('ttsUnavailableMsg');
@@ -834,6 +875,10 @@
               err.style.display = 'block';
               break;
             }
+            if ((data.step === 'target_language' || data.step === 'done') && data.target_language_code && replyLangSelected === 'auto') {
+              resolvedReplyLangName = codeToName[data.target_language_code] || data.target_language_code;
+            }
+            const langName = resolvedReplyLangName || form.querySelector('#lang option:checked').textContent;
             result.classList.add('visible');
             if (data.asr_text !== undefined) {
               const asrEl = document.getElementById('asr');
@@ -862,14 +907,22 @@
             if (data.answer_target_language !== undefined) {
               document.getElementById('answerTranslatedLabel').textContent = 'Answer (' + langName + ')';
               document.getElementById('answerTranslated').textContent = data.answer_target_language || '—';
+              const ttsPlaceholder = document.getElementById('ttsPlaceholder');
+              wrap.style.display = 'block';
+              if (ttsPlaceholder) ttsPlaceholder.style.display = 'block';
+              audio.style.display = 'none';
+              ttsMsg.style.display = 'none';
             }
             if (data.audio_url !== undefined) {
+              const ttsPlaceholder = document.getElementById('ttsPlaceholder');
               if (data.audio_url) {
+                if (ttsPlaceholder) ttsPlaceholder.style.display = 'none';
                 audio.src = data.audio_url;
                 audio.style.display = '';
                 ttsMsg.style.display = 'none';
                 wrap.style.display = 'block';
               } else if (data.tts_unavailable) {
+                if (ttsPlaceholder) ttsPlaceholder.style.display = 'none';
                 audio.src = '';
                 audio.style.display = 'none';
                 ttsMsg.textContent = 'Audio unavailable: ' + (data.tts_error || 'TTS could not generate speech.');

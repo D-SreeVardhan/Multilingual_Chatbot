@@ -12,7 +12,6 @@ if str(PROJECT_ROOT) not in sys.path:
 import logging
 
 from src.asr.transcribe import ASRTranscriber
-from src.langid.detect import LanguageIdentifier
 from src.llm.answer import OpenDomainLLM
 from src.mt.translate import BilingualMT
 from src.tts.speak import SpeechSynthesizer, TTSUnavailableError
@@ -26,15 +25,30 @@ logger = logging.getLogger(__name__)
 _pipeline_cache: dict[tuple[str, str], dict[str, Any]] = {}
 
 
+# All supported Indic/English languages: (NLLB/FLORES code, ISO 639-1 for ASR).
+# Keep in sync with app.SUPPORTED_LANGS so "I'm speaking in" hint works for every option.
+_NLLB_TO_ISO = (
+    ("hin_Deva", "hi"),   # Hindi
+    ("eng_Latn", "en"),   # English
+    ("tam_Taml", "ta"),   # Tamil
+    ("tel_Telu", "te"),   # Telugu
+    ("kan_Knda", "kn"),   # Kannada
+)
+# Only these languages are considered; avoids Chinese/Japanese/etc. from ASR or langid.
+_ALLOWED_ISO = {iso for _, iso in _NLLB_TO_ISO}
+
+
 def _langid_to_nllb(lang: str) -> str:
-    mapping = {
-        "hi": "hin_Deva",
-        "en": "eng_Latn",
-        "ta": "tam_Taml",
-        "te": "tel_Telu",
-        "kn": "kan_Knda",
-    }
-    return mapping.get(lang, "eng_Latn")
+    iso_to_nllb = {iso: nllb for nllb, iso in _NLLB_TO_ISO}
+    return iso_to_nllb.get(lang, "eng_Latn")
+
+
+def _nllb_to_iso6391(code: str) -> str | None:
+    """Map NLLB/FLORES code to ISO 639-1 for Whisper ASR (e.g. tel_Telu -> te)."""
+    if not code or code == "auto":
+        return None
+    nllb_to_iso = {nllb: iso for nllb, iso in _NLLB_TO_ISO}
+    return nllb_to_iso.get(code)
 
 
 def _normalize_lang_code(lang: str | None) -> str | None:
@@ -72,6 +86,7 @@ def run_pipeline(
     raw_audio: tuple | None = None,
     pipeline_config_path: str = "configs/pipeline.yaml",
     output_language_override: str | None = None,
+    input_language_hint: str | None = None,
     output_audio_path: str | None = None,
     device: str = "cpu",
     strict_real: bool = False,
@@ -86,7 +101,6 @@ def run_pipeline(
             )
         pconf = load_yaml(pipeline_config_path)
         asr_conf = load_yaml(pconf["asr_config"])
-        langid_conf = load_yaml(pconf["langid_config"])
         mt_conf = load_yaml(pconf["mt_config"])
         llm_conf = load_yaml(pconf["llm_config"])
         tts_conf = load_yaml(pconf["tts_config"])
@@ -107,7 +121,6 @@ def run_pipeline(
 
         logger.info("ASR model: %s", asr_runtime_model)
         asr = ASRTranscriber(model_size_or_path=asr_runtime_model, device=device)
-        langid = LanguageIdentifier(str(resolve_path(langid_conf["model_path"])))
         mt = BilingualMT(mt_conf["model_name"], device=device)
         llm = OpenDomainLLM(
             ollama_url=llm_conf.get("ollama_url", "http://127.0.0.1:11434"),
@@ -123,7 +136,6 @@ def run_pipeline(
             "pconf": pconf,
             "asr_conf": asr_conf,
             "asr": asr,
-            "langid": langid,
             "mt": mt,
             "llm": llm,
             "tts_conf": tts_conf,
@@ -133,7 +145,6 @@ def run_pipeline(
     pconf = comp["pconf"]
     asr_conf = comp["asr_conf"]
     asr = comp["asr"]
-    langid = comp["langid"]
     mt = comp["mt"]
     llm = comp["llm"]
     tts_conf = comp["tts_conf"]
@@ -154,6 +165,11 @@ def run_pipeline(
                 "ASR runtime is in fallback mode (faster-whisper unavailable). "
                 "Install real ASR dependencies first."
             )
+        asr_lang = asr_conf.get("language")
+        hint_iso = _nllb_to_iso6391(input_language_hint) if input_language_hint else None
+        if hint_iso:
+            asr_lang = hint_iso
+            logger.info("Pipeline: using input_language_hint %s -> ASR language=%s", input_language_hint, asr_lang)
         if raw_audio is not None:
             import numpy as np
             arr, sr = raw_audio
@@ -161,30 +177,25 @@ def run_pipeline(
                 arr = np.array(arr, dtype=np.float32)
             asr_result = asr.transcribe(
                 audio_path or "",
-                language=asr_conf.get("language"),
+                language=asr_lang,
                 audio_array=arr,
                 sampling_rate=int(sr),
             )
         else:
-            asr_result = asr.transcribe(str(resolve_path(audio_path)), language=asr_conf.get("language"))
+            asr_result = asr.transcribe(str(resolve_path(audio_path)), language=asr_lang)
 
-    if strict_real and getattr(langid, "model", None) is None:
-        raise RuntimeError(
-            "Language ID runtime is in fallback mode (fastText model missing/unavailable). "
-            "Place models/langid/lid.176.bin and install fasttext-wheel."
-        )
-    detected_lang, lang_prob = langid.predict(asr_result.text)
-    detected_lang_norm = _normalize_lang_code(detected_lang) or "en"
-
-    asr_lang_norm = _normalize_lang_code(asr_result.language)
-    if (lang_prob < 0.60 or getattr(langid, "model", None) is None) and asr_lang_norm:
-        detected_lang_norm = asr_lang_norm
-        lang_prob = max(lang_prob, 0.60)
+    # Use fixed default source language (no input language detection).
+    default_src = pconf.get("default_src_lang", "eng_Latn")
+    if input_language_hint and _nllb_to_iso6391(input_language_hint):
+        src_lang = input_language_hint
+        detected_lang_norm = _nllb_to_iso6391(input_language_hint)
+    else:
+        src_lang = default_src
+        detected_lang_norm = _nllb_to_iso6391(default_src) or "en"
+    lang_prob = 1.0
 
     if step_callback:
         step_callback("transcript", {"asr_text": asr_result.text, "detected_language": detected_lang_norm})
-
-    src_lang = _langid_to_nllb(detected_lang_norm)
 
     if strict_real and (getattr(mt, "model", None) is None or getattr(mt, "tokenizer", None) is None):
         raise RuntimeError(
@@ -204,6 +215,8 @@ def run_pipeline(
 
     target_lang = output_language_override or pconf.get("output_language", "hin_Deva")
     answer_target = mt.from_english(answer_en, target_lang)
+    if step_callback:
+        step_callback("answer_translated", {"answer_target_language": answer_target, "target_language_code": target_lang})
 
     tts_model = (tts_conf.get("model_by_lang") or {}).get(target_lang) or tts_conf.get("model_name", "facebook/mms-tts-hin")
     tts = SpeechSynthesizer(tts_model, device=device)

@@ -5,5 +5,7 @@ llm_config: "configs/llm.yaml"
 tts_config: "configs/tts.yaml"
 intermediate_language: "eng_Latn"
 output_language: "hin_Deva"
+# Source language for translation to English when input language is not specified (no detection).
+default_src_lang: "eng_Latn"
 return_debug: true
 
