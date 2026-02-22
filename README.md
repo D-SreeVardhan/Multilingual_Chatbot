@@ -46,7 +46,7 @@ python app.py
 # or: ./run_web.sh
 ```
 
-Then open **http://127.0.0.1:5050** (or the port shown in the terminal) in your browser. Paste text or upload a WAV file, choose the reply language (Hindi, Tamil, Telugu, Kannada, English), and get the answer with optional spoken reply. Works with fallback mode if heavy models are not installed. For Indic voice, run `python3 scripts/download_indic_parler_tts.py` once to pre-download the TTS model.
+Then open **http://127.0.0.1:5050** (or the port shown in the terminal) in your browser. Paste text, upload a WAV file, or **record voice** (tap mic to start/stop). Choose the reply language (Hindi, Tamil, Telugu, Kannada, English) and click **Get answer**. The UI streams progress: transcript → question in English → answer in English (token-by-token, GPT-style) → translated answer and spoken reply. Click **Stop** to cancel and keep partial results. For real speech-to-text (not demo), install **faster-whisper** (`python3 -m pip install faster-whisper`); the first request may download the small Whisper model. For better factual answers when Ollama is not running, the app uses the Qwen2-1.5B Hugging Face fallback (see `configs/llm.yaml`). For Indic voice, run `python3 scripts/download_indic_parler_tts.py` once to pre-download the TTS model.
 
 ## Quick start (CLI)
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Callable
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -69,11 +69,13 @@ def _huggingface_reachable(timeout: float = 8.0) -> bool:
 def run_pipeline(
     audio_path: str | None = None,
     input_text: str | None = None,
+    raw_audio: tuple | None = None,
     pipeline_config_path: str = "configs/pipeline.yaml",
     output_language_override: str | None = None,
     output_audio_path: str | None = None,
     device: str = "cpu",
     strict_real: bool = False,
+    step_callback: Callable[[str, dict], None] | None = None,
 ) -> dict[str, Any]:
     cache_key = (pipeline_config_path, device)
     if cache_key not in _pipeline_cache:
@@ -92,8 +94,18 @@ def run_pipeline(
         asr_runtime_model = asr_conf.get("runtime_model", "small")
         asr_ckpt = resolve_path(asr_conf.get("output_dir", ""))
         if asr_ckpt.exists():
-            asr_runtime_model = str(asr_ckpt)
+            # Only use checkpoint path if root dir has actual model weight files (not training checkpoints)
+            has_weights = (
+                (asr_ckpt / "model.safetensors").exists()
+                or (asr_ckpt / "pytorch_model.bin").exists()
+            )
+            if not has_weights:
+                asr_runtime_model = asr_conf.get("runtime_model", "tiny")
+                logger.info("ASR checkpoint dir has no weights, using runtime_model %s", asr_runtime_model)
+            else:
+                asr_runtime_model = str(asr_ckpt)
 
+        logger.info("ASR model: %s", asr_runtime_model)
         asr = ASRTranscriber(model_size_or_path=asr_runtime_model, device=device)
         langid = LanguageIdentifier(str(resolve_path(langid_conf["model_path"])))
         mt = BilingualMT(mt_conf["model_name"], device=device)
@@ -135,14 +147,26 @@ def run_pipeline(
         asr_result.text = str(input_text).strip()
         asr_result.language = None
     else:
-        if not audio_path:
-            raise ValueError("Provide either audio_path or input_text")
+        if not audio_path and not raw_audio:
+            raise ValueError("Provide either audio_path, raw_audio, or input_text")
         if strict_real and getattr(asr, "model", None) is None:
             raise RuntimeError(
                 "ASR runtime is in fallback mode (faster-whisper unavailable). "
                 "Install real ASR dependencies first."
             )
-        asr_result = asr.transcribe(str(resolve_path(audio_path)), language=asr_conf.get("language"))
+        if raw_audio is not None:
+            import numpy as np
+            arr, sr = raw_audio
+            if not isinstance(arr, np.ndarray):
+                arr = np.array(arr, dtype=np.float32)
+            asr_result = asr.transcribe(
+                audio_path or "",
+                language=asr_conf.get("language"),
+                audio_array=arr,
+                sampling_rate=int(sr),
+            )
+        else:
+            asr_result = asr.transcribe(str(resolve_path(audio_path)), language=asr_conf.get("language"))
 
     if strict_real and getattr(langid, "model", None) is None:
         raise RuntimeError(
@@ -157,6 +181,9 @@ def run_pipeline(
         detected_lang_norm = asr_lang_norm
         lang_prob = max(lang_prob, 0.60)
 
+    if step_callback:
+        step_callback("transcript", {"asr_text": asr_result.text, "detected_language": detected_lang_norm})
+
     src_lang = _langid_to_nllb(detected_lang_norm)
 
     if strict_real and (getattr(mt, "model", None) is None or getattr(mt, "tokenizer", None) is None):
@@ -164,8 +191,16 @@ def run_pipeline(
             "Translation runtime is in fallback mode (transformers model/tokenizer unavailable)."
         )
     question_en = mt.to_english(asr_result.text, src_lang)
+    if step_callback:
+        step_callback("question_english", {"question_english": question_en})
 
-    answer_en = llm.answer(question_en)
+    if step_callback:
+        def on_delta(delta: str) -> None:
+            step_callback("answer_english_stream", {"delta": delta})
+        answer_en = llm.answer_stream(question_en, on_delta)
+        step_callback("answer_english", {"answer_english": answer_en})
+    else:
+        answer_en = llm.answer(question_en)
 
     target_lang = output_language_override or pconf.get("output_language", "hin_Deva")
     answer_target = mt.from_english(answer_en, target_lang)
@@ -209,7 +244,7 @@ def run_pipeline(
         tts_error_message = tts_result["error"]
         output_wav = None
 
-    return {
+    out = {
         "asr_text": asr_result.text,
         "detected_language": detected_lang_norm,
         "language_confidence": lang_prob,
@@ -221,3 +256,6 @@ def run_pipeline(
         "tts_unavailable": tts_unavailable,
         "tts_error": tts_error_message,
     }
+    if step_callback:
+        step_callback("done", out)
+    return out

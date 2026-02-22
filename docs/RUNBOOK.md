@@ -1,5 +1,9 @@
 # Runbook: Voice-Based Multilingual Doubt Solver
 
+## 0. Web UI (streaming)
+
+The recommended way to run the pipeline is the web app: `python3 app.py` then open http://127.0.0.1:5050. The UI uses **streaming** (SSE): transcript, question in English, and answer in English appear as each step completes; the answer streams in token-by-token. A **Stop** button cancels the request. The first request can take several minutes (HF LLM and TTS load); later requests are faster. See [CHANGELOG.md](../CHANGELOG.md) for streaming and UI details.
+
 ## 1. Environment (once)
 
 ```bash

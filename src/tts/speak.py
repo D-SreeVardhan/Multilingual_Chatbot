@@ -8,8 +8,10 @@ logger = logging.getLogger(__name__)
 
 # Sentence-end chars for Indic (Devanagari danda) and Latin.
 _SENTENCE_END_RE = re.compile(r"(?<=[।.!?])\s+|\n+")
-# Max chars per TTS chunk to avoid model degrading at the end of long prompts.
-_PARLER_CHUNK_MAX_CHARS = 400
+# Max chars per TTS chunk; smaller = faster per-chunk generation on CPU.
+_PARLER_CHUNK_MAX_CHARS = 200
+# Max chunks to avoid very long runs (rest of text dropped for audio).
+_PARLER_MAX_CHUNKS = 8
 
 
 class TTSUnavailableError(RuntimeError):
@@ -183,10 +185,15 @@ def _synthesize_parler_indic(
         min_samples = int(0.1 * sr)
 
         desc_ids = description_tokenizer(
-            description, return_tensors="pt", truncation=True, max_length=512
+            description, return_tensors="pt", truncation=True, max_length=512, return_attention_mask=True
         ).to(dev)
+        desc_attn = getattr(desc_ids, "attention_mask", None)
+        if desc_attn is None:
+            desc_attn = torch.ones_like(desc_ids.input_ids, dtype=torch.long, device=dev)
+        else:
+            desc_attn = desc_ids.attention_mask
 
-        chunks = _split_text_for_parler(text)
+        chunks = _split_text_for_parler(text)[: _PARLER_MAX_CHUNKS]
         audios: list[np.ndarray] = []
         silence_gap = int(0.08 * sr)  # 80 ms between chunks
         silence = np.zeros(silence_gap, dtype=np.float32)
@@ -195,14 +202,17 @@ def _synthesize_parler_indic(
             if not chunk.strip():
                 continue
             prompt_ids = tokenizer(
-                chunk, return_tensors="pt", truncation=True, max_length=2048
+                chunk, return_tensors="pt", truncation=True, max_length=512, return_attention_mask=True
             ).to(dev)
+            prompt_attn = getattr(prompt_ids, "attention_mask", None)
+            if prompt_attn is None:
+                prompt_attn = torch.ones_like(prompt_ids.input_ids, dtype=torch.long, device=dev)
             with torch.no_grad():
                 gen = model.generate(
                     input_ids=desc_ids.input_ids,
-                    attention_mask=desc_ids.attention_mask,
+                    attention_mask=desc_attn,
                     prompt_input_ids=prompt_ids.input_ids,
-                    prompt_attention_mask=prompt_ids.attention_mask,
+                    prompt_attention_mask=prompt_attn,
                 )
             audio = gen.cpu().numpy().squeeze()
             audio = np.atleast_1d(audio).flatten().astype(np.float64)

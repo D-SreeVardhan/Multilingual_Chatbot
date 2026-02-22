@@ -39,11 +39,14 @@ This document specifies the hardware and software requirements for the **NLP Voi
 | jupyter | 1.1.1 | Notebooks (optional) |
 | ipykernel | 6.29.5 | Jupyter kernel (optional) |
 
-Install from project root:
+Install from project root (use `python3 -m pip` if `pip` is not on your PATH, e.g. on macOS):
 ```bash
 pip install -e .
+# or: python3 -m pip install -e .
 # or: pip install -r requirements.txt  (if present)
 ```
+
+Optional: test that the LLM gives sensible factual answers (e.g. no hallucinated names): `python3 scripts/test_llm_answer.py`.
 
 ### System tools (for ASR and audio)
 | Tool | Purpose |

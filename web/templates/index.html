@@ -184,29 +184,266 @@
       margin-right: 0.5rem;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .record-area {
+      padding: 1rem 0;
+      text-align: center;
+    }
+    .record-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .record-btn:hover {
+      background: var(--border);
+      border-color: var(--accent);
+    }
+    .record-btn:active { transform: scale(0.97); }
+    .record-btn.recording {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+      animation: pulse-rec 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse-rec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    .mic-icon { font-size: 1.75rem; }
+    .record-label { font-size: 0.75rem; color: var(--text-muted); }
+    .record-status {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      min-height: 52px;
+    }
+    .rec-dot {
+      flex-shrink: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.4; } }
+    .record-timer {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      min-width: 2.5em;
+    }
+    .record-waveform-wrap {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .record-waveform {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background: var(--bg);
+    }
+    .stop-record-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      background: #ef4444;
+      color: white;
+      border: none;
+      font-size: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .stop-record-btn:hover { background: #dc2626; }
+    .stop-record-btn::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 2px;
+    }
+    .record-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+    .record-preview {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      min-height: 48px;
+    }
+    .record-preview.visible { display: flex; }
+    .record-preview-icon {
+      flex-shrink: 0;
+      font-size: 1.25rem;
+      opacity: 0.9;
+    }
+    .record-preview-label {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--text);
+      min-width: 0;
+    }
+    .record-preview-duration {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .record-play-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .record-play-btn:hover { background: var(--accent-hover); }
+    .record-play-btn svg { width: 16px; height: 16px; }
+    .record-delete-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .record-delete-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+    .record-delete-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .btn-row .btn {
+      flex: 1;
+    }
+    .btn-stop {
+      background: transparent;
+      color: var(--fg-muted);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+    .btn-stop:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+    .stream-cursor::after {
+      content: '▋';
+      animation: blink 1s step-end infinite;
+      margin-left: 1px;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Voice Doubt Solver</h1>
-    <p class="sub">Ask in your language, get an answer in Hindi, Tamil, Telugu, Kannada, or English. Use a voice file or paste text. The first run may take a minute while models load.</p>
+    <p class="sub">Ask in your language, get an answer in Hindi, Tamil, Telugu, Kannada, or English. Record your voice, upload a file, or paste text. The first run may take a minute while models load.</p>
 
     <div class="card">
       <form id="form">
         <label>Input type</label>
         <div class="input-mode">
           <label class="radio-wrap">
-            <input type="radio" name="input_mode" value="file" id="modeFile" checked>
-            <span>Upload voice (WAV, max 25 MB)</span>
+            <input type="radio" name="input_mode" value="file" id="modeFile">
+            <span>Upload voice (WAV)</span>
+          </label>
+          <label class="radio-wrap">
+            <input type="radio" name="input_mode" value="record" id="modeRecord" checked>
+            <span>Record voice</span>
           </label>
           <label class="radio-wrap">
             <input type="radio" name="input_mode" value="text" id="modeText">
             <span>Paste or type text</span>
           </label>
         </div>
-        <div id="fileInputWrap">
+        <div id="fileInputWrap" style="display: none;">
           <label for="audio">Voice file</label>
-          <input type="file" id="audio" name="audio" accept=".wav">
+          <input type="file" id="audio" name="audio" accept=".wav,audio/*">
+        </div>
+        <div id="recordWrap">
+          <label>Record your question</label>
+          <div class="record-area">
+            <button type="button" class="record-btn" id="recordBtn" title="Tap to start recording">
+              <span class="mic-icon" id="micIcon">🎤</span>
+              <span class="record-label" id="recordLabel">Tap to record</span>
+            </button>
+            <div class="record-status" id="recordStatus" style="display: none;">
+              <span class="rec-dot"></span>
+              <span class="record-timer" id="recordTimer">0:00</span>
+              <div class="record-waveform-wrap">
+                <canvas class="record-waveform" id="recordWaveform" width="200" height="32"></canvas>
+              </div>
+              <button type="button" class="stop-record-btn" id="stopRecordBtn" title="Stop recording">Stop</button>
+            </div>
+            <div class="record-preview" id="recordPreview">
+              <span class="record-preview-icon">🎤</span>
+              <span class="record-preview-label">Voice message</span>
+              <span class="record-preview-duration" id="recordPreviewDuration">0:00</span>
+              <button type="button" class="record-play-btn" id="recordPlayBtn" title="Play recording">
+                <svg class="play-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="pause-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button type="button" class="record-delete-btn" id="recordDeleteBtn" title="Delete and record again">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+            <p class="record-hint" id="recordHint">Tap the mic to start, tap Stop when done. Use a quiet place for best results.</p>
+          </div>
         </div>
         <div id="textInputWrap" style="display: none;">
           <label for="input_text">Your question (any supported language)</label>
@@ -218,13 +455,17 @@
           <option value="{{ code }}">{{ name }}</option>
           {% endfor %}
         </select>
-        <button type="submit" class="btn" id="submitBtn">Get answer</button>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="submitBtn">Get answer</button>
+          <button type="button" class="btn btn-stop" id="stopBtn" style="display: none;">Stop</button>
+        </div>
       </form>
     </div>
 
     <div class="result card" id="result">
       <h2>Transcript</h2>
       <p id="asr"></p>
+      <p id="asrDemoHint" class="sub" style="display: none; margin-top: 0.25rem;">Transcription is in demo mode. Install <code>faster-whisper</code> and ensure the ASR model is available for real speech recognition.</p>
       <h2>Question (English)</h2>
       <p id="question"></p>
       <h2>Answer (English)</h2>
@@ -246,85 +487,412 @@
     const err = document.getElementById('err');
     const submitBtn = document.getElementById('submitBtn');
     const fileInputWrap = document.getElementById('fileInputWrap');
+    const recordWrap = document.getElementById('recordWrap');
     const textInputWrap = document.getElementById('textInputWrap');
     const modeFile = document.getElementById('modeFile');
+    const modeRecord = document.getElementById('modeRecord');
     const modeText = document.getElementById('modeText');
     const audioInput = document.getElementById('audio');
     const inputTextArea = document.getElementById('input_text');
 
+    let recordedBlob = null;
+    let recordedDurationSec = 0;
+    let mediaRecorder = null;
+    let recordStream = null;
+    let recordStartTime = null;
+    let recordTimerId = null;
+    let recordAudioContext = null;
+    let recordAnalyser = null;
+    let recordWaveformFrameId = null;
+
+    const recordBtn = document.getElementById('recordBtn');
+    const recordStatus = document.getElementById('recordStatus');
+    const recordPreview = document.getElementById('recordPreview');
+    const recordPreviewDuration = document.getElementById('recordPreviewDuration');
+    const recordPlayBtn = document.getElementById('recordPlayBtn');
+    const recordDeleteBtn = document.getElementById('recordDeleteBtn');
+    let recordPlaybackUrl = null;
+    const recordPlaybackAudio = new Audio();
+
+    function updateRecordUI() {
+      const hasRecording = !!recordedBlob;
+      recordBtn.style.display = hasRecording ? 'none' : 'inline-flex';
+      recordStatus.style.display = 'none';
+      if (recordPreview) {
+        if (hasRecording) {
+          recordPreview.classList.add('visible');
+          recordPreviewDuration.textContent = formatTime(recordedDurationSec);
+        } else {
+          recordPreview.classList.remove('visible');
+        }
+      }
+    }
+
     function toggleInputMode() {
       const useFile = modeFile.checked;
+      const useRecord = modeRecord.checked;
+      const useText = modeText.checked;
       fileInputWrap.style.display = useFile ? 'block' : 'none';
-      textInputWrap.style.display = useFile ? 'none' : 'block';
-      if (useFile) inputTextArea.removeAttribute('required');
-      else audioInput.removeAttribute('required');
+      recordWrap.style.display = useRecord ? 'block' : 'none';
+      textInputWrap.style.display = useText ? 'block' : 'none';
+      if (useRecord) updateRecordUI();
     }
     modeFile.addEventListener('change', toggleInputMode);
+    modeRecord.addEventListener('change', toggleInputMode);
     modeText.addEventListener('change', toggleInputMode);
+    toggleInputMode();
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function stopRecordTimer() {
+      if (recordTimerId) clearInterval(recordTimerId);
+      recordTimerId = null;
+    }
+
+    const recordTimerEl = document.getElementById('recordTimer');
+    const stopRecordBtn = document.getElementById('stopRecordBtn');
+
+    function setPlayButtonState(playing) {
+      const playIcon = recordPlayBtn.querySelector('.play-icon');
+      const pauseIcon = recordPlayBtn.querySelector('.pause-icon');
+      if (playIcon && pauseIcon) {
+        playIcon.style.display = playing ? 'none' : 'block';
+        pauseIcon.style.display = playing ? 'block' : 'none';
+      }
+      recordPlayBtn.title = playing ? 'Pause' : 'Play recording';
+    }
+
+    function stopPlayback() {
+      recordPlaybackAudio.pause();
+      recordPlaybackAudio.src = '';
+      if (recordPlaybackUrl) {
+        URL.revokeObjectURL(recordPlaybackUrl);
+        recordPlaybackUrl = null;
+      }
+      setPlayButtonState(false);
+    }
+
+    recordPlaybackAudio.addEventListener('ended', stopPlayback);
+
+    recordPlayBtn.addEventListener('click', () => {
+      if (!recordedBlob) return;
+      if (!recordPlaybackAudio.paused && recordPlaybackAudio.src) {
+        recordPlaybackAudio.pause();
+        setPlayButtonState(false);
+        return;
+      }
+      if (recordPlaybackUrl) URL.revokeObjectURL(recordPlaybackUrl);
+      recordPlaybackUrl = URL.createObjectURL(recordedBlob);
+      recordPlaybackAudio.src = recordPlaybackUrl;
+      recordPlaybackAudio.play().catch(() => {});
+      setPlayButtonState(true);
+    });
+
+    recordDeleteBtn.addEventListener('click', () => {
+      stopPlayback();
+      recordedBlob = null;
+      recordedDurationSec = 0;
+      updateRecordUI();
+      recordLabel.textContent = 'Tap to record';
+    });
+
+    recordBtn.addEventListener('click', async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') return;
+      err.style.display = 'none';
+      if (recordPreview) recordPreview.classList.remove('visible');
+      try {
+        recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const options = { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm' };
+        mediaRecorder = new MediaRecorder(recordStream, options);
+        const chunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(chunks, { type: options.mimeType });
+          recordedDurationSec = recordStartTime ? Math.floor((Date.now() - recordStartTime) / 1000) : 0;
+          stopWaveform();
+          if (recordStream) recordStream.getTracks().forEach(t => t.stop());
+          recordStream = null;
+          mediaRecorder = null;
+          recordBtn.classList.remove('recording');
+          recordStatus.style.display = 'none';
+          stopRecordTimer();
+          recordLabel.textContent = 'Tap to record';
+          updateRecordUI();
+        };
+        mediaRecorder.start();
+        recordStartTime = Date.now();
+        const canvas = document.getElementById('recordWaveform');
+        if (canvas && recordStream) {
+          const wrap = canvas.closest('.record-waveform-wrap');
+          if (wrap) {
+            const rect = wrap.getBoundingClientRect();
+            canvas.width = Math.max(150, Math.floor(rect.width));
+            canvas.height = 32;
+          }
+          try {
+            recordAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+            recordAnalyser = recordAudioContext.createAnalyser();
+            recordAnalyser.fftSize = 256;
+            recordAnalyser.smoothingTimeConstant = 0.6;
+            const src = recordAudioContext.createMediaStreamSource(recordStream);
+            src.connect(recordAnalyser);
+            drawWaveform();
+          } catch (_) {}
+        }
+        recordTimerId = setInterval(() => {
+          recordTimerEl.textContent = formatTime(Math.floor((Date.now() - recordStartTime) / 1000));
+        }, 200);
+        recordBtn.classList.add('recording');
+        recordStatus.style.display = 'inline-flex';
+        recordBtn.style.display = 'none';
+        recordTimerEl.textContent = '0:00';
+        recordLabel.textContent = 'Recording…';
+        recordedBlob = null;
+      } catch (e) {
+        err.textContent = 'Microphone access needed: ' + (e.message || 'Permission denied');
+        err.style.display = 'block';
+      }
+    });
+
+    function drawWaveform() {
+      const canvas = document.getElementById('recordWaveform');
+      if (!canvas || !recordAnalyser) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const barCount = Math.min(64, Math.floor(w / 4));
+      const data = new Uint8Array(recordAnalyser.frequencyBinCount);
+      recordAnalyser.getByteFrequencyData(data);
+      ctx.fillStyle = 'rgba(15, 15, 18, 0.95)';
+      ctx.fillRect(0, 0, w, h);
+      const step = Math.floor(data.length / barCount);
+      const barW = Math.max(2, (w / barCount) - 1);
+      for (let i = 0; i < barCount; i++) {
+        const v = data[i * step] || 0;
+        const barH = Math.max(2, (v / 255) * h * 0.85);
+        const x = (w / barCount) * i + 1;
+        const y = (h - barH) / 2;
+        ctx.fillStyle = '#e8e8ec';
+        ctx.fillRect(x, y, barW, barH);
+      }
+      recordWaveformFrameId = requestAnimationFrame(drawWaveform);
+    }
+
+    function stopWaveform() {
+      if (recordWaveformFrameId) cancelAnimationFrame(recordWaveformFrameId);
+      recordWaveformFrameId = null;
+      if (recordAudioContext && recordAudioContext.state !== 'closed') recordAudioContext.close();
+      recordAudioContext = null;
+      recordAnalyser = null;
+    }
+
+    stopRecordBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    });
+
+    const recordLabel = document.getElementById('recordLabel');
+
+    async function recordingToWavBlob(blob) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+      const sr = buf.sampleRate;
+      let ch = buf.getChannelData(0);
+      if (buf.numberOfChannels > 1) {
+        const r = buf.getChannelData(1);
+        ch = new Float32Array(ch.length);
+        for (let i = 0; i < ch.length; i++) ch[i] = (ch[i] + r[i]) / 2;
+      }
+      const targetSr = 16000;
+      let samples = ch;
+      if (sr !== targetSr) {
+        const ratio = sr / targetSr;
+        const newLen = Math.round(ch.length / ratio);
+        samples = new Float32Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const src = i * ratio;
+          const j = Math.floor(src);
+          const f = src - j;
+          samples[i] = j + 1 < ch.length ? ch[j] * (1 - f) + ch[j + 1] * f : ch[j];
+        }
+      }
+      const n = samples.length;
+      const out = new Int16Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(-1, Math.min(1, samples[i]));
+        out[i] = v < 0 ? v * 32768 : v * 32767;
+      }
+      const dataLen = n * 2;
+      const header = new ArrayBuffer(44);
+      const dv = new DataView(header);
+      const setStr = (offset, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(offset + i, s.charCodeAt(i)); };
+      setStr(0, 'RIFF');
+      dv.setUint32(4, 36 + dataLen, true);
+      setStr(8, 'WAVE');
+      setStr(12, 'fmt ');
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, 1, true);
+      dv.setUint32(24, targetSr, true);
+      dv.setUint32(28, targetSr * 2, true);
+      dv.setUint16(32, 2, true);
+      dv.setUint16(34, 16, true);
+      setStr(36, 'data');
+      dv.setUint32(40, dataLen, true);
+      return new Blob([header, out.buffer], { type: 'audio/wav' });
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       err.style.display = 'none';
       result.classList.remove('visible');
       const useFile = modeFile.checked;
+      const useRecord = modeRecord.checked;
+      const useText = modeText.checked;
       const textVal = (inputTextArea.value || '').trim();
       if (useFile && !audioInput.files.length) {
-        err.textContent = 'Please choose a WAV file or switch to text input.';
+        err.textContent = 'Please choose a voice file or use Record / Text.';
         err.style.display = 'block';
         return;
       }
-      if (!useFile && !textVal) {
+      if (useRecord && !recordedBlob) {
+        err.textContent = 'Please record your question first (tap the mic, then Stop).';
+        err.style.display = 'block';
+        return;
+      }
+      if (useText && !textVal) {
         err.textContent = 'Please enter or paste your question.';
         err.style.display = 'block';
         return;
       }
       const fd = new FormData(form);
       fd.set('target_lang', form.querySelector('#lang').value);
-      if (!useFile) {
+      if (useText) {
         fd.delete('audio');
         fd.set('input_text', textVal);
+      } else if (useRecord) {
+        fd.delete('audio');
+        try {
+          const wavBlob = await recordingToWavBlob(recordedBlob);
+          fd.append('audio', wavBlob, 'recording.wav');
+        } catch (convErr) {
+          err.textContent = 'Could not prepare recording. Try again or use Upload / Text.';
+          err.style.display = 'block';
+          return;
+        }
       }
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span> Processing…';
+      submitBtn.style.display = 'none';
+      const stopBtn = document.getElementById('stopBtn');
+      stopBtn.style.display = 'inline-flex';
+      result.classList.remove('visible');
+      document.getElementById('asr').textContent = '…';
+      document.getElementById('question').textContent = '…';
+      document.getElementById('answerEnglish').textContent = '…';
+      document.getElementById('answerTranslated').textContent = '…';
+
+      const abortController = new AbortController();
+      const stopRequested = () => {
+        abortController.abort();
+      };
+      stopBtn.onclick = stopRequested;
 
       try {
-        const r = await fetch('/api/run', { method: 'POST', body: fd });
-        const data = await r.json().catch(() => ({}));
+        const r = await fetch('/api/run_stream', { method: 'POST', body: fd, signal: abortController.signal });
         if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
           err.textContent = data.error || 'Request failed';
           err.style.display = 'block';
           return;
         }
-        document.getElementById('asr').textContent = data.asr_text || '—';
-        document.getElementById('question').textContent = data.question_english || '—';
-        document.getElementById('answerEnglish').textContent = data.answer_english || '—';
+        const reader = r.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
         const langName = form.querySelector('#lang option:checked').textContent;
-        document.getElementById('answerTranslatedLabel').textContent = 'Answer (' + langName + ')';
-        document.getElementById('answerTranslated').textContent = data.answer_target_language || '—';
         const wrap = document.getElementById('audioWrap');
         const audio = document.getElementById('replyAudio');
         const ttsMsg = document.getElementById('ttsUnavailableMsg');
-        if (data.audio_url) {
-          audio.src = data.audio_url;
-          audio.style.display = '';
-          ttsMsg.style.display = 'none';
-          wrap.style.display = 'block';
-        } else if (data.tts_unavailable) {
-          audio.src = '';
-          audio.style.display = 'none';
-          ttsMsg.textContent = 'Audio unavailable: ' + (data.tts_error || 'TTS could not generate speech.');
-          ttsMsg.style.display = 'block';
-          wrap.style.display = 'block';
-        } else {
-          wrap.style.display = 'none';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split('\n\n');
+          buf = parts.pop() || '';
+          for (const part of parts) {
+            const line = part.split('\n').find(l => l.startsWith('data: '));
+            if (!line) continue;
+            let data;
+            try {
+              data = JSON.parse(line.slice(6));
+            } catch (_) { continue; }
+            if (data.error) {
+              err.textContent = data.error;
+              err.style.display = 'block';
+              break;
+            }
+            result.classList.add('visible');
+            if (data.asr_text !== undefined) {
+              const asrEl = document.getElementById('asr');
+              asrEl.textContent = data.asr_text || '—';
+              const hint = document.getElementById('asrDemoHint');
+              if (hint) hint.style.display = (data.asr_text || '').startsWith('Demo transcript from') ? 'block' : 'none';
+            }
+            if (data.question_english !== undefined) {
+              document.getElementById('question').textContent = data.question_english || '—';
+            }
+            if (data.delta !== undefined) {
+              result.classList.add('visible');
+              const el = document.getElementById('answerEnglish');
+              if (!el.classList.contains('stream-cursor')) {
+                el.textContent = '';
+                el.classList.add('stream-cursor');
+              }
+              el.textContent += data.delta;
+              el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            if (data.answer_english !== undefined) {
+              const answerEl = document.getElementById('answerEnglish');
+              answerEl.textContent = data.answer_english || '—';
+              answerEl.classList.remove('stream-cursor');
+            }
+            if (data.answer_target_language !== undefined) {
+              document.getElementById('answerTranslatedLabel').textContent = 'Answer (' + langName + ')';
+              document.getElementById('answerTranslated').textContent = data.answer_target_language || '—';
+            }
+            if (data.audio_url !== undefined) {
+              if (data.audio_url) {
+                audio.src = data.audio_url;
+                audio.style.display = '';
+                ttsMsg.style.display = 'none';
+                wrap.style.display = 'block';
+              } else if (data.tts_unavailable) {
+                audio.src = '';
+                audio.style.display = 'none';
+                ttsMsg.textContent = 'Audio unavailable: ' + (data.tts_error || 'TTS could not generate speech.');
+                ttsMsg.style.display = 'block';
+                wrap.style.display = 'block';
+              } else {
+                wrap.style.display = 'none';
+              }
+            }
+          }
         }
-        result.classList.add('visible');
       } catch (e) {
-        err.textContent = e.message || 'Network error';
-        err.style.display = 'block';
+        if (e.name !== 'AbortError') {
+          err.textContent = e.message || 'Network error';
+          err.style.display = 'block';
+        }
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Get answer';
+        submitBtn.innerHTML = 'Get answer';
+        submitBtn.style.display = '';
+        if (document.getElementById('stopBtn')) document.getElementById('stopBtn').style.display = 'none';
+        const answerEl = document.getElementById('answerEnglish');
+        if (answerEl) answerEl.classList.remove('stream-cursor');
       }
     });
   </script>

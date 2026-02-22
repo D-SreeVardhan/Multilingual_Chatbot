@@ -6,6 +6,7 @@ ollama_timeout_seconds: 120
 ollama_num_predict: 512   # max tokens for longer, detailed answers
 
 # Fallback when Ollama is not running: Hugging Face model (runs locally, no API cost).
-hf_fallback_model: "Qwen/Qwen2-0.5B-Instruct"
+# 1.5B is more accurate than 0.5B; use Qwen2-0.5B-Instruct if 1.5B is too slow on CPU.
+hf_fallback_model: "Qwen/Qwen2-1.5B-Instruct"
 hf_max_new_tokens: 512   # allow detailed answers
-hf_temperature: 0.3
+hf_temperature: 0.1     # lower = less hallucination for factual questions
